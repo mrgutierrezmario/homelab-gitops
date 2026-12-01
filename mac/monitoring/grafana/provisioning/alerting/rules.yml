@@ -16,7 +16,7 @@ groups:
             datasourceUid: prometheus
             model:
               refId: A
-              expr: min by (site) (probe_success{job!="snapshots"})
+              expr: min by (site) (probe_success{job!~"snapshots|mtuner-lists"})
               instant: true
           - refId: C
             datasourceUid: __expr__
@@ -69,3 +69,34 @@ groups:
             job saved nothing. Check `stacks logs insider app` for
             "Snapshotted" / "Could not compute" and the outcome_snapshot job.
             A restart backfills missing days (flagged is_backfilled).
+
+      - uid: mtuner-lists
+        title: MTuner playlists need a look
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange: { from: 900, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              expr: min(probe_success{job="mtuner-lists"})
+              instant: true
+          - refId: C
+            datasourceUid: __expr__
+            model:
+              refId: C
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [1] }
+        # The summary is rewritten every 6 hours; a problem that outlasts one more run is real.
+        for: 2h
+        noDataState: OK
+        execErrState: Alerting
+        annotations:
+          summary: "MTuner playlists have a problem"
+          description: >-
+            The health summary (mtuner-master/playlists/health.py, served on the home-network list
+            server at /mtuner-lists-health.json) lists the reasons: our generator or the daily rebuild
+            failing, or a served list missing or not rebuilt in 3+ days. Details: the MCP `status`
+            "Playlists" and "Lists" lines, and ~/projects/jellyfin/playlists-data/run.log.

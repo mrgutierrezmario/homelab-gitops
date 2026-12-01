@@ -20,6 +20,15 @@ modules:
   # has no signal snapshot (the daily 07:00 job silently saved nothing
   # 2026-09-30 → 10-05). The alert waits 8 h, because "today" counts as a
   # gap from midnight until that 07:00 run.
+  # MTuner playlists: fails while the health summary reports alert-worthy problems
+  # (mtuner-master/playlists/health.py: generator or daily rebuild failing, a list missing or stale).
+  http_mtuner_lists:
+    prober: http
+    timeout: 10s
+    http:
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+      fail_if_body_matches_regexp: ['"alerts":\s*[1-9]']
   http_snapshot_gaps:
     prober: http
     timeout: 10s
