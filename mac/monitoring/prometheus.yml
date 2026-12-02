@@ -75,20 +75,16 @@ scrape_configs:
       - target_label: __address__
         replacement: blackbox:9115
 
-  # MTuner playlists health, not uptime: the probe fails while the summary on the home-network list server
-  # reports a problem. Its own alert rule (mtuner-lists); the site-down rule leaves job="mtuner-lists" out.
+  # MTuner playlists health, not uptime: mtuner-master/playlists/health.py writes one
+  # mtuner_lists_problem{reason=...} series per problem, served by the home-network list server.
+  # Its own alert rule (mtuner-lists), which names each reason in the email.
   - job_name: mtuner-lists
-    metrics_path: /probe
-    params: { module: [http_mtuner_lists] }
+    metrics_path: /mtuner-lists-metrics
     scrape_interval: 5m
+    fallback_scrape_protocol: PrometheusText0.0.4
     static_configs:
-      - targets: [http://host.docker.internal:8098/mtuner-lists-health.json]
+      - targets: [host.docker.internal:8098]
         labels: { site: mtuner-lists }
-    relabel_configs:
-      - source_labels: [__address__]
-        target_label: __param_target
-      - target_label: __address__
-        replacement: blackbox:9115
 
   # Sites whose addresses are kept out of this public repo: one file_sd file
   # per site in ./private/ (gitignored), e.g.

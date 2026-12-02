@@ -22,13 +22,6 @@ modules:
   # gap from midnight until that 07:00 run.
   # MTuner playlists: fails while the health summary reports alert-worthy problems
   # (mtuner-master/playlists/health.py: generator or daily rebuild failing, a list missing or stale).
-  http_mtuner_lists:
-    prober: http
-    timeout: 10s
-    http:
-      preferred_ip_protocol: ip4
-      ip_protocol_fallback: false
-      fail_if_body_matches_regexp: ['"alerts":\s*[1-9]']
   http_snapshot_gaps:
     prober: http
     timeout: 10s

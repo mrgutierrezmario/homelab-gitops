@@ -72,31 +72,37 @@ groups:
 
       - uid: mtuner-lists
         title: MTuner playlists need a look
-        condition: C
+        condition: firing
         data:
-          - refId: A
+          # One series per problem (label "reason"), so each email entry says what is wrong.
+          - refId: problem
             relativeTimeRange: { from: 900, to: 0 }
             datasourceUid: prometheus
             model:
-              refId: A
-              expr: min(probe_success{job="mtuner-lists"})
+              refId: problem
               instant: true
-          - refId: C
+              expr: >-
+                max by (reason) (mtuner_lists_problem)
+                or label_replace(vector(1), "reason", "the 6-hour playlists run stopped reporting (no summary for 13+ hours)", "", "")
+                  and on() (time() - max(mtuner_lists_summary_timestamp_seconds) > 46800)
+                or label_replace(vector(1), "reason", "the list server isn't answering (port 8098, /mtuner-lists-metrics)", "", "")
+                  and on() (max(up{job="mtuner-lists"}) == 0)
+          - refId: firing
             datasourceUid: __expr__
             model:
-              refId: C
+              refId: firing
               type: threshold
-              expression: A
+              expression: problem
               conditions:
-                - evaluator: { type: lt, params: [1] }
+                - evaluator: { type: gt, params: [0] }
         # The summary is rewritten every 6 hours; a problem that outlasts one more run is real.
         for: 2h
         noDataState: OK
         execErrState: Alerting
         annotations:
-          summary: "MTuner playlists have a problem"
+          summary: "{{ $labels.reason }}"
           description: >-
-            The health summary (mtuner-master/playlists/health.py, served on the home-network list
-            server at /mtuner-lists-health.json) lists the reasons: our generator or the daily rebuild
-            failing, or a served list missing or not rebuilt in 3+ days. Details: the MCP `status`
-            "Playlists" and "Lists" lines, and ~/projects/jellyfin/playlists-data/run.log.
+            Problem: {{ $labels.reason }}.
+            Written by mtuner-master/playlists/health.py (also /mtuner-lists-health.json on the
+            home-network list server). Details: the MCP `status` "Playlists" and "Lists" lines, and
+            ~/projects/jellyfin/playlists-data/run.log.
