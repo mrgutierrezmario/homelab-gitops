@@ -55,6 +55,13 @@ tar -xzf /tmp/c.tgz -C ~ && rm /tmp/c.tgz                     # paths are relati
 
 Then each stack's `deploy/start.sh` finds its tunnel again.
 
+The archive also restores the Mac's Jellyfin Compose file and MTuner's private family
+path file. Check out the private `mtuner-master` repo beside `jellyfin` in `~/projects`
+and restore the Jellyfin stack data and dashboard build. If the playlist nginx
+configuration is missing, start the stack so the `lists` mounts are available and run
+`mac/install-nginx.sh` from the MTuner checkout.
+
+
 ## Check it by hand any time
 
 ```sh

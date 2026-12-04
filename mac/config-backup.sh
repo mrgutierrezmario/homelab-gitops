@@ -21,6 +21,8 @@ PREFIX=mac-config
 KEEP="${KEEP:-30}"
 PATHS=(
   "$HOME/.cloudflared"
+  "$HOME/projects/jellyfin/compose.yml"
+  "$HOME/projects/jellyfin/tivimate-private/family-path"
   "$HOME/projects/mgnts-site/deploy/.env"
   "$HOME/projects/homelab-gitops/mac/monitoring/.env"
   "$HOME/projects/insidertrack/deploy/.env"
