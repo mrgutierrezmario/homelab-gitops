@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- At login: mount the external SSD if macOS skipped it, then make sure
+     Docker Desktop is running (its disk image lives on that SSD). Installed by
+     mac/install.sh, which replaces __REPO__ and __HOME__.
+     Log: __HOME__/Library/Logs/ssd-mount.log -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.mgnetwork.ssd-mount</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>__REPO__/mac/ssd-mount.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <!-- launchd jobs get a minimal PATH; docker lives here. -->
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>HOME</key>
+    <string>__HOME__</string>
+  </dict>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/ssd-mount.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/ssd-mount.log</string>
+</dict>
+</plist>

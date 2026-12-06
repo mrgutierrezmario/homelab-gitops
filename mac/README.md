@@ -21,10 +21,22 @@ when it silently **stops running**.
 mac/install.sh
 ```
 
-Installs both launchd jobs and runs each once. The age check runs daily at
+Installs the launchd jobs (listed at the top of `install.sh`) and runs the
+two backup jobs once. The age check runs daily at
 09:30 and emails only when something is wrong. It reuses the
 Gmail app password already in `insidertrack/deploy/.env` — nothing new to
 store. Uninstall with `mac/install.sh --remove`.
+
+## External SSD at login
+
+`ssd-mount.sh` (launchd, at login) makes sure the external SSD
+`/Volumes/MacMini-Storage` is mounted, then that Docker Desktop is running.
+Docker's disk image and the Ollama models live on that SSD. After the first
+restart with an encrypted Time Machine volume on the same SSD (2026-12-06),
+macOS mounted only the Time Machine volume, and Docker and every site stayed
+down until the drive was mounted by hand. The job retries the mount for 5
+minutes, starts Docker if it isn't running, and posts a notification if the
+drive never appears. Log: `~/Library/Logs/ssd-mount.log`.
 
 ## rclone's own Drive client ID — done
 
