@@ -1,7 +1,8 @@
 # mac/
 
 The parts of this repo that run **on the Mac** rather than in the cluster:
-the nightly config backup and the daily backup-age check (below), Prometheus
+the nightly config backup and the daily backup-age check (below), the weekly
+Jackett image update, Prometheus
 + Grafana for the production containers (`monitoring/`), and the rclone
 client-ID runbook.
 
@@ -37,6 +38,42 @@ macOS mounted only the Time Machine volume, and Docker and every site stayed
 down until the drive was mounted by hand. The job retries the mount for 5
 minutes, starts Docker if it isn't running, and posts a notification if the
 drive never appears. Log: `~/Library/Logs/ssd-mount.log`.
+
+## Jackett weekly update
+
+`jackett-update.sh` (launchd, Sundays 04:30) keeps the Jackett stack's Docker
+images current: Jackett, FlareSolverr and Jackettio, run from
+`~/projects/debrid-search/compose.yml`, all on `:latest`.
+
+**Why:** nothing ever refreshed those images, so the running Jackett fell
+behind: v0.25.40 from 2026-11-26 while Jackett had reached v0.25.103 by
+2026-12-06. When a torrent site changes its layout, the fix only arrives with
+a newer Jackett image, so a stale container eventually stops finding things.
+Mario chose to **update automatically every week** rather than be reminded.
+
+**What it does:** pulls the three images, recreates only the containers whose
+image changed (`docker compose up -d`; the others keep running), deletes the
+replaced images, then checks all three are running. Settings and the
+configured sites live in the `jackett_config` and `jackettio_data` volumes,
+so updates don't touch them. If the Mac is asleep at 04:30 it runs on wake;
+if Docker isn't running it skips that week.
+
+**Log:** `~/Library/Logs/jackett-update.log`, one line a run:
+
+| Line | Means |
+|---|---|
+| `No updates` | all three were current |
+| `UPDATED jackett (… v0.25.103-ls58 …)` | which containers were replaced, and Jackett's new version |
+| `SKIP: Docker isn't running` | nothing done this week |
+| `ERROR …` / `WARNING: x isn't running` | look at it: `docker compose -f ~/projects/debrid-search/compose.yml ps` |
+
+If Jackett searches stop working, check this log first. Run it by hand any
+time with `mac/jackett-update.sh`.
+
+Not related: `~/projects/Jackett` is only a clone of Jackett's source code;
+nothing runs from it. And the Free-TV IPTV playlists (`~/projects/IPTV`) are
+pulled every 6 h by `com.mgnetwork.iptv-repo-pull`
+(`~/projects/jellyfin/tools/pull-repos.sh`), which needs no change.
 
 ## rclone's own Drive client ID — done
 

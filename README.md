@@ -21,6 +21,7 @@ itself:
 | Nightly encrypted off-site backups (`backup.sh` → Google Drive) | launchd, in each app's repo | running; rclone has its own Drive client ID (verified 2026-09-26) |
 | Nightly config backup (tunnel and stack settings the app bundles don't carry) | `mac/config-backup.sh` — launchd, 03:30, encrypted to Drive | running |
 | Daily backup-age check (app bundles and the config backup) | `mac/` — launchd, 09:30 | running |
+| Weekly Jackett stack image update (Jackett, FlareSolverr, Jackettio) | `mac/jackett-update.sh` — launchd, Sundays 04:30 | running |
 | Prometheus + Grafana for the production containers | `mac/monitoring/` — Grafana at `grafana.tail3659a6.ts.net` (tailnet only) | running |
 | Staging cluster: k3s, Argo CD, Image Updater, the three apps | `bootstrap/`, `apps/`, `charts/` | **stopped** — comes back on the dedicated mini |
 | Uptime Kuma, weekly restore drill, in-cluster backup-age CronJobs | inside the cluster | **stopped** with it |
@@ -41,7 +42,7 @@ itself:
 | `platform/` | config for platform components that is not a chart: the ImageUpdater resource, the Uptime Kuma manifests |
 | `charts/` | one Helm chart per app |
 | `secrets/` | SealedSecrets only |
-| `mac/` | what runs on the Mac, not in the cluster: the backup-age check, Prometheus + Grafana (`monitoring/`), and the rclone client-ID runbook |
+| `mac/` | what runs on the Mac, not in the cluster: the backup-age check, the weekly Jackett update, Prometheus + Grafana (`monitoring/`), and the rclone client-ID runbook |
 
 ## How it fits together
 

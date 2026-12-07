@@ -6,13 +6,14 @@
 #   com.mgnetwork.homebridge-watchdog  5 min  restart Homebridge bridges stuck without a login
 #   com.mgnetwork.homebridge-plugin-update  04:00  install minor plugin updates, hold majors
 #   com.mgnetwork.ssd-mount          login  mount the external SSD if skipped, then start Docker
+#   com.mgnetwork.jackett-update     Sun 04:30  update the Jackett stack's Docker images
 #
 #   mac/install.sh            install / reinstall all
 #   mac/install.sh --remove   uninstall all
 set -euo pipefail
 cd "$(dirname "$0")"
 REPO=$(cd .. && pwd)
-LABELS=(com.mgnetwork.config-backup com.mgnetwork.backup-age-check com.mgnetwork.homebridge-watchdog com.mgnetwork.homebridge-plugin-update com.mgnetwork.ssd-mount)
+LABELS=(com.mgnetwork.config-backup com.mgnetwork.backup-age-check com.mgnetwork.homebridge-watchdog com.mgnetwork.homebridge-plugin-update com.mgnetwork.ssd-mount com.mgnetwork.jackett-update)
 
 if [ "${1:-}" = "--remove" ]; then
   for LABEL in "${LABELS[@]}"; do

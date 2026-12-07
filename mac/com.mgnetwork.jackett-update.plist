@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Weekly, Sunday 04:30: pull the latest Jackett, FlareSolverr and Jackettio images and
+     restart only the containers that changed (see jackett-update.sh for why). If the Mac
+     is asleep then, the job runs when it wakes. Installed by mac/install.sh, which replaces
+     __REPO__ and __HOME__. Log: __HOME__/Library/Logs/jackett-update.log -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.mgnetwork.jackett-update</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>__REPO__/mac/jackett-update.sh</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <!-- launchd jobs get a minimal PATH; Docker Desktop's docker is in /usr/local/bin. -->
+    <key>PATH</key>
+    <string>/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin</string>
+    <key>HOME</key>
+    <string>__HOME__</string>
+  </dict>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Weekday</key>
+    <integer>0</integer>
+    <key>Hour</key>
+    <integer>4</integer>
+    <key>Minute</key>
+    <integer>30</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/jackett-update.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/jackett-update.log</string>
+</dict>
+</plist>
